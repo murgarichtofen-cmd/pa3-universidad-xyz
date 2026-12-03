@@ -1,0 +1,64 @@
+services:
+  estudiantes:
+    build: .
+    environment:
+      SERVICE: estudiantes
+      DATABASE_URL: postgres://estudiantes:estudiantes_local@db-estudiantes:5432/estudiantes
+    ports: ["127.0.0.1:3001:3001"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      db-estudiantes:
+        condition: service_healthy
+
+  cursos:
+    build: .
+    environment:
+      SERVICE: cursos
+      DATABASE_URL: postgres://cursos:cursos_local@db-cursos:5432/cursos
+    ports: ["127.0.0.1:3002:3002"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      db-cursos:
+        condition: service_healthy
+
+  db-estudiantes:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: estudiantes
+      POSTGRES_PASSWORD: estudiantes_local
+      POSTGRES_DB: estudiantes
+    volumes:
+      - datos-estudiantes:/var/lib/postgresql/data
+      - ./db/estudiantes.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "estudiantes", "-d", "estudiantes"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  db-cursos:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cursos
+      POSTGRES_PASSWORD: cursos_local
+      POSTGRES_DB: cursos
+    volumes:
+      - datos-cursos:/var/lib/postgresql/data
+      - ./db/cursos.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cursos", "-d", "cursos"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  datos-estudiantes:
+  datos-cursos:

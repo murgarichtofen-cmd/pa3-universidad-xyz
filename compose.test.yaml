@@ -1,0 +1,13 @@
+services:
+  db-pruebas:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: xyz_test
+      POSTGRES_PASSWORD: xyz_test
+      POSTGRES_DB: xyz_test
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "xyz_test", "-d", "xyz_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
