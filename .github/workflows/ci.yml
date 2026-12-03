@@ -1,0 +1,30 @@
+name: Pruebas de integración
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: xyz_test
+          POSTGRES_PASSWORD: xyz_test
+          POSTGRES_DB: xyz_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U xyz_test -d xyz_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://xyz_test:xyz_test@localhost:5432/xyz_test
